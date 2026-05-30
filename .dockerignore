@@ -1,0 +1,29 @@
+# .dockerignore — build-context = KORZEŃ REPO. Wspólny dla OBU buildów:
+#  - DEV  (docker/dev/Dockerfile)  — kopiuje tylko manifesty z workspace/,
+#  - PROD (docker/prod/Dockerfile) — kopiuje manifesty + źródła (workspace/packages).
+# Dlatego NIE wykluczamy źródeł. Cel: mały, bezpieczny kontekst.
+
+# Sekrety i trwała sesja Claude Code — NIGDY do kontekstu/obrazu.
+.claude-home/
+**/.env
+.env
+*.env
+!**/.env.example
+
+# Zależności i artefakty budowania — node_modules/dist powstają świeżo (`npm ci`/build).
+**/node_modules/
+**/dist/
+**/.vite/
+**/coverage/
+
+# Historia VCS i śmieci.
+.git/
+.gitignore
+**/*.log
+**/.DS_Store
+
+# Dokumenty/proces SDD — nieużywane przez żaden build obrazu.
+*.md
+workspace/**/*.md
+workspace/tasks/
+workspace/decisions/

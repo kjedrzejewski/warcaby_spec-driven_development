@@ -1,0 +1,65 @@
+# =============================================================================
+# docker-compose — DEV: środowisko SDD dla Claude Code (use case: praca agenta).
+# Lokalizacja: docker/dev/. Wariant produkcyjny (deploy gry) jest w docker/prod/.
+#
+# Człowiek (host) jest właścicielem cyklu życia kontenera: build / up / rebuild.
+# Agent w środku jest "gościem" i modyfikuje środowisko WYŁĄCZNIE przez edycję
+# bind-mountowanych plików w `/docker` (= docker/dev/), po czym prosi o rebuild.
+#
+# WAŻNE: budowany jest dokładnie ten `docker/dev/Dockerfile`, który agent edytuje
+# przez bind-mount `/docker` — "bajt-w-bajt". build.context to KORZEŃ REPO (`../..`),
+# bo build-time `npm ci` musi widzieć manifesty zależności w `workspace/` (pełna
+# odtwarzalność). Kontekst trzyma w ryzach root `.dockerignore`.
+# Komendy uruchamiaj z katalogu `docker/dev/`.
+# =============================================================================
+name: sdd
+services:
+  sdd:
+    build:
+      context: ../..                     # KORZEŃ REPO — by build widział workspace/ (manifesty do `npm ci`)
+      dockerfile: docker/dev/Dockerfile  # nadal ten sam plik, który agent edytuje przez /docker
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+    image: sdd-workspace:latest
+    container_name: sdd-workspace
+    working_dir: /workspace
+
+    # --- Publikacja portów na host (testowanie aplikacji z przeglądarki hosta) ---
+    # Serwer (Fastify) serwuje frontend `web/dist` ORAZ REST reguł na porcie 3000
+    # (bind 0.0.0.0). 5173 to opcjonalny Vite dev-server (`npm run dev:web`; proxy
+    # /api i /healthz -> :3000). Aktywne dopiero po odtworzeniu kontenera.
+    ports:
+      - "3000:3000"   # serwer prod: web + REST API (npm start)
+      - "5173:5173"   # opcjonalnie: Vite dev-server (npm run dev:web)
+
+    # --- Wymagania krytyczne: kontener działa w sposób ciągły ---
+    # Długożyjący proces, żeby "Attach to running container" miało do czego się podpiąć.
+    command: ["sleep", "infinity"]
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+    # Credentiale NIE są wpieczone w obraz. Domyślnie logowanie Claude Code idzie
+    # interaktywnie i jest utrwalane w ./.claude-home (patrz wolumen niżej).
+    # Opcjonalny plik docker/dev/.env (gitignore'owany) pozwala przekazać np.
+    # ANTHROPIC_API_KEY. Plik jest opcjonalny — brak .env nie blokuje startu.
+    env_file:
+      - path: .env
+        required: false
+
+    volumes:
+      # Workspace agenta (pliki projektowe SDD, w tym manifesty) -> /workspace (== working_dir).
+      - ../../workspace:/workspace
+      # Anonimowy wolumen na node_modules: bind-mount /workspace przesłoniłby
+      # node_modules zbudowane w obrazie, więc przykrywamy ten podkatalog wolumenem
+      # INICJOWANYM Z OBRAZU. Dzięki temu zależności pochodzą z obrazu (build-time
+      # `npm ci`), a NIE z doraźnej instalacji. Rebuild musi odświeżyć ten wolumen:
+      #   docker compose up -d --build --force-recreate --renew-anon-volumes
+      - /workspace/node_modules
+      # Pliki dockerowe DEV — JEDYNY sposób agenta na modyfikację środowiska
+      # (montujemy docker/dev/, więc w /docker agent widzi Dockerfile + ten compose).
+      - .:/docker
+      # Trwała sesja/konfiguracja Claude Code: logowanie/credentiale przeżywają
+      # rebuild oraz odtworzenie kontenera. CLAUDE_CONFIG_DIR w obrazie wskazuje
+      # właśnie /home/node/.claude, więc cała konfiguracja ląduje w tym wolumenie.
+      - ../../.claude-home:/home/node/.claude

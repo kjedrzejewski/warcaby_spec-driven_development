@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warcaby</title>
+  </head>
+  <body>
+    <main id="app">
+      <header id="topbar">
+        <h1>Warcaby</h1>
+        <p id="status" aria-live="polite">Inicjalizacja…</p>
+      </header>
+      <section id="controls">
+        <label>Tryb
+          <select id="mode">
+            <option value="HumanVsHuman">2 graczy (hot-seat)</option>
+            <option value="HumanVsAI">Człowiek vs AI</option>
+          </select>
+        </label>
+        <label>Grasz
+          <select id="side">
+            <option value="Dark">Heban (zaczyna)</option>
+            <option value="Light">Klon</option>
+          </select>
+        </label>
+        <label>Poziom
+          <select id="difficulty">
+            <option value="Easy">łatwy</option>
+            <option value="Medium" selected>średni</option>
+            <option value="Hard">trudny</option>
+          </select>
+        </label>
+        <button id="undo" type="button">Cofnij</button>
+        <button id="new-game" type="button">Nowa gra</button>
+        <button id="mute" type="button" aria-pressed="false" title="Wycisz">🔊</button>
+        <label>Głośność
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6" />
+        </label>
+      </section>
+      <div id="board-wrap">
+        <canvas id="board" width="480" height="480" tabindex="0" aria-label="Plansza warcabów"></canvas>
+        <div id="overlay" hidden role="status" aria-live="assertive">
+          <p id="overlay-text"></p>
+          <button id="overlay-new" type="button">Nowa gra</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

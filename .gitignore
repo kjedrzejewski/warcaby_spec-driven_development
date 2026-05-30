@@ -1,0 +1,27 @@
+# =============================================================================
+# .gitignore — korzeń repo środowiska SDD
+# =============================================================================
+
+# --- Trwała sesja i konfiguracja Claude Code (bind-mount -> kontener) ---
+# Zawiera credentiale/tokeny logowania — NIGDY nie commitować zawartości.
+# Trzymamy tylko .gitkeep, by katalog istniał po klonowaniu.
+.claude-home/*
+!.claude-home/.gitkeep
+
+# --- Sekrety i lokalne nadpisania środowiska ---
+.env
+*.env
+!.env.example
+docker/**/.env
+
+# --- Konfiguracja Claude Code uruchamianego po stronie HOSTA (nie część scaffoldu) ---
+/.claude/
+
+# --- Lokalny link/stan Railway CLI (może zawierać ID projektu/środowiska) ---
+/.railway/
+
+# --- Typowe śmieci systemowe / edytora ---
+.DS_Store
+Thumbs.db
+*.swp
+*~

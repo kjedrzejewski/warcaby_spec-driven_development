@@ -1,0 +1,9 @@
+# Ten plik utrzymuje katalog .claude-home/ w repozytorium.
+#
+# .claude-home/ jest bind-mountowany do /home/node/.claude w kontenerze i
+# przechowuje TRWAŁĄ sesję Claude Code (logowanie, credentiale, ustawienia,
+# historia projektów). Dzięki temu logowanie przeżywa rebuild i odtworzenie
+# kontenera — nie trzeba logować się ponownie po każdej przebudowie.
+#
+# Cała pozostała zawartość tego katalogu jest wykluczona w .gitignore
+# (zawiera tokeny/credentiale — NIGDY nie commitować).

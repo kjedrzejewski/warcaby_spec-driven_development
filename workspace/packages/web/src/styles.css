@@ -1,0 +1,179 @@
+/* @warcaby/web — motyw drewniany, układ responsywny (REQ-018/019, NFR-004). */
+
+:root {
+  --wood-bg: #2c1c10;
+  --wood-panel: #3a2616;
+  --wood-text: #f0dcb4;
+  --wood-accent: #d4af37;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: radial-gradient(circle at 50% 0%, #3a2616, var(--wood-bg));
+  color: var(--wood-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#app {
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(8px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.5vw, 16px);
+  align-items: center;
+}
+
+#topbar {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#topbar h1 {
+  margin: 0;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  letter-spacing: 0.04em;
+  color: var(--wood-accent);
+}
+
+#status {
+  margin: 0;
+  font-size: clamp(0.9rem, 2.6vw, 1.1rem);
+  font-weight: 600;
+}
+
+#controls {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+#controls label {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  gap: 2px;
+  color: var(--wood-accent);
+}
+
+#controls select,
+#controls button {
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #6b4a28;
+  background: var(--wood-panel);
+  color: var(--wood-text);
+  cursor: pointer;
+}
+
+#controls button {
+  align-self: flex-end;
+  font-weight: 600;
+}
+
+#controls button:hover {
+  border-color: var(--wood-accent);
+}
+
+#board-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  background: rgba(20, 12, 6, 0.72);
+  border-radius: 8px;
+  backdrop-filter: blur(2px);
+}
+
+#overlay[hidden] {
+  display: none;
+}
+
+#overlay-text {
+  margin: 0;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  font-weight: 700;
+  color: var(--wood-accent);
+  text-align: center;
+}
+
+#overlay-new {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--wood-accent);
+  background: var(--wood-panel);
+  color: var(--wood-text);
+  cursor: pointer;
+}
+
+#board {
+  width: min(92vw, 78vh);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+}
+
+/* Dostępność: wyraźny focus klawiatury (NFR-005). */
+:focus-visible {
+  outline: 3px solid var(--wood-accent);
+  outline-offset: 2px;
+}
+
+#board:focus-visible {
+  outline-offset: 4px;
+}
+
+/* Responsywność: na wąskich ekranach panel i nagłówek układają się pionowo (REQ-019). */
+@media (max-width: 540px) {
+  #topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  #controls {
+    gap: 6px 10px;
+  }
+
+  #controls label {
+    font-size: 0.7rem;
+  }
+
+  #board {
+    width: 96vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}

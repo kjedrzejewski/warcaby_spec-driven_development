@@ -1,188 +1,216 @@
-# Środowisko SDD dla Claude Code (Docker) + przykładowa gra
+# Spec-driven development z Claude Code — środowisko i gra zbudowana tą metodą
 
-To repozytorium jest **dwiema rzeczami naraz**:
+Trafiłeś na repozytorium, które jest **eksperymentem i jego wynikiem zarazem**:
 
-1. **Powtarzalne środowisko pracy** z [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
-   w paradygmacie **spec-driven development (SDD)** — skonteneryzowany (Docker)
-   warsztat, do którego podpinasz się z VS Code, z jawną, ponumerowaną **pętlą SDD**,
-   której agent przestrzega przy każdej zmianie.
-2. **Działający dowód tej metodyki** — kompletna, grywalna gra w **warcaby**,
-   zbudowana od zera przez agenta dokładnie według tej pętli i **wdrożona na Railway**.
+- **Środowisko** — gotowy, powtarzalny warsztat (Docker + VS Code), w którym agent AI
+  [Claude Code](https://docs.anthropic.com/en/docs/claude-code) pracuje w dyscyplinie
+  **spec-driven development (SDD)**: specyfikacja jest źródłem prawdy, a każda zmiana
+  przechodzi przez jawną, ponumerowaną pętlę.
+- **Wynik** — w tym warsztacie agent zbudował od zera kompletną, grywalną grę w
+  **warcaby** i wdrożył ją na Railway. Możesz w nią zagrać i prześledzić, krok po kroku,
+  jak powstawała.
 
-> 🎮 **Demo na żywo:** https://warcaby-production.up.railway.app
-> Kod gry: [`workspace/`](workspace/) · proces jej powstania: tablica
-> [`workspace/03_kanban_board.md`](workspace/03_kanban_board.md) i taski [`workspace/tasks/DONE/`](workspace/tasks/DONE/).
+> 🎮 **Zagraj teraz:** https://warcaby-production.up.railway.app
 
-Innymi słowy: `workspace/` to **nie pusty szablon** — to realny projekt doprowadzony
-do MVP. Sam scaffold środowiska jest **niezależny od stacku** (generuje go
-[`sdd.prompt.md`](sdd.prompt.md)); akurat w tym repo został już użyty do zbudowania
-warcabów. Chcesz zacząć własny projekt na czysto? Patrz [„Użycie do własnego
-projektu"](#użycie-do-własnego-projektu).
+Dla Ciebie jako czytelnika najciekawsze jest to, że nie zostaje tu sam kod. Zostaje
+**cały ślad pracy**: specyfikacja z numerowanymi wymaganiami, tablica kanban, pliki
+zadań przesuwane między statusami i rejestr decyzji projektowych (ADR). Widzisz nie
+tylko *co* powstało, ale też *jak* i *dlaczego* — tak, jakbyś czytał dziennik pokładowy
+projektu prowadzonego przez agenta.
 
-## Co tu znajdziesz
+## Co możesz tu zrobić
 
-| Warstwa | Gdzie | Co to |
-|---------|-------|-------|
-| **Środowisko SDD** (reużywalne) | [`sdd.prompt.md`](sdd.prompt.md), [`docker/dev/`](docker/dev/), [`AGENTS.md`](AGENTS.md), [`workspace/AGENTS.md`](workspace/AGENTS.md) | Kontener z Claude Code + metodyka (pętla SDD, kanban, ADR, traceability). |
-| **Przykładowy projekt** (warcaby) | [`workspace/`](workspace/) | Pełna gra: silnik reguł + AI, serwer, frontend; specyfikacja, architektura, ADR-y, taski. |
-| **Wdrożenie produkcyjne** | [`docker/prod/`](docker/prod/), [`railway.json`](railway.json), [`deploy-railway.sh`](deploy-railway.sh) | Osobny, czysto-uruchomieniowy obraz gry + deploy na Railway jedną komendą. |
+- **Zagrać** w gotową grę — [demo na żywo](https://warcaby-production.up.railway.app).
+- **Zobaczyć, jak agent ją zbudował** — przejść ślad pracy: [„Jak powstała gra"](#jak-powstała-gra-proces-sdd).
+- **Uruchomić ją u siebie** — jednym poleceniem Dockera: [„Uruchom u siebie"](#uruchom-u-siebie).
+- **Użyć tego jako szablonu** dla własnego projektu: [„Zacznij własny projekt"](#zacznij-własny-projekt).
 
-## Przykładowy projekt: warcaby (8×8)
+## Co to właściwie jest
 
-Estetyczna, przeglądarkowa gra w **klasyczne warcaby angielskie/amerykańskie na
-planszy 8×8** — tryby **człowiek-vs-człowiek** (hot-seat) i **człowiek-vs-AI**
-(3 poziomy trudności), z oprawą wizualną (Canvas, animacje) i dźwiękową (Web Audio),
-cofaniem ruchu i nową grą. **MVP ukończony** (cały backlog 000001–000015, **136 testów
-zielonych**). Szczegóły: [`workspace/README.md`](workspace/README.md).
+Repo łączy trzy warstwy. Jeśli interesuje Cię tylko jedna, wiesz, gdzie patrzeć:
 
-Stack — full-stack **TypeScript**, monorepo (npm workspaces):
+| Chcę… | Zajrzyj do… | Znajdziesz tam… |
+|-------|-------------|-----------------|
+| zobaczyć **metodę i środowisko** | [`sdd.prompt.md`](sdd.prompt.md), [`docker/dev/`](docker/dev/), [`AGENTS.md`](AGENTS.md) | kontener z Claude Code + reguły pracy (pętla SDD, kanban, ADR, traceability) |
+| obejrzeć **gotowy projekt** | [`workspace/`](workspace/) | pełną grę: silnik reguł + AI, serwer, frontend, a do tego specyfikację, architekturę, ADR-y i historię zadań |
+| **wdrożyć** grę na produkcję | [`docker/prod/`](docker/prod/), [`railway.json`](railway.json), [`deploy-railway.sh`](deploy-railway.sh) | osobny, lekki obraz produkcyjny + deploy na Railway jednym poleceniem |
 
-- **`workspace/packages/core`** — izomorficzny silnik reguł i AI (Node + przeglądarka).
-- **`workspace/packages/server`** — Fastify: autorytatywne REST reguł + serwowanie frontendu.
-- **`workspace/packages/web`** — Vite + TS: render Canvas, Web Audio, UI.
+Ważne, żeby się nie zdziwić: katalog `workspace/` to **nie pusty szablon**, tylko realny
+projekt doprowadzony do MVP. Sama metoda jest niezależna od technologii — generuje ją
+[`sdd.prompt.md`](sdd.prompt.md) — ale w tym konkretnym repo została już użyta do
+zbudowania warcabów. Jeśli chcesz wystartować z czystym projektem, zajrzyj na koniec do
+[„Zacznij własny projekt"](#zacznij-własny-projekt).
 
-Kluczowe decyzje udokumentowane jako ADR w [`workspace/decisions/`](workspace/decisions/)
-(wybór stacku, rozkład reguł/AI, zależności przez Docker, reprezentacja planszy/ruchu,
-podejście AI, architektura web).
+## Gra, którą zbudował agent
 
-## Jak to działa (model uruchomieniowy środowiska)
+To estetyczne, przeglądarkowe **warcaby angielskie/amerykańskie na planszy 8×8**.
+Możesz zagrać z drugą osobą na jednym ekranie (hot-seat) albo z komputerem (3 poziomy
+trudności). Do tego oprawa wizualna na Canvasie (animacje), warstwa dźwiękowa (Web Audio),
+cofanie ruchu i nowa gra. Projekt jest doprowadzony do **ukończonego MVP** — cały backlog
+zadań (000001–000015) zrealizowany, **136 testów na zielono**.
 
-- **Człowiek** jest właścicielem cyklu życia kontenera: `build` / `up` / `rebuild`.
-- **Agent** (Claude Code) działa *wewnątrz* kontenera jako "gość" i ma **zakaz
-  instalowania czegokolwiek**. Aby zmienić środowisko, edytuje bind-mountowane
-  pliki dockerowe (i manifesty zależności) i **prosi człowieka o rebuild** — zależności
-  wchodzą wyłącznie przez **build obrazu** (`npm ci`), nigdy przez `npm install` w żywym
-  kontenerze. Powód: **pełna odtwarzalność** środowiska (patrz [ADR 0003](workspace/decisions/0003_zaleznosci_przez_docker.md)).
-- Node.js w obrazie jest **dla Claude Code i jako toolchain stacku** — nie jest
-  pozwoleniem na doraźne instalacje (egzekwują to non-root bez sudo + offline-npm).
-- Podłączenie odbywa się przez **VS Code → Dev Containers → "Attach to running
-  container"** (NIE "Reopen in Container"; w repo celowo nie ma `devcontainer.json`).
-- Z Claude Code korzystasz **przede wszystkim przez jego wtyczkę do VS Code**
-  (rozszerzenie Claude Code) uruchomioną *wewnątrz* podpiętego kontenera; wtyczka
-  wywołuje wbudowany w obraz `claude` (CLI w terminalu też działa). Logowanie jest
-  **trwałe niezależnie od sposobu** — przeżywa rebuild dzięki `.claude-home/`.
+Pod spodem jest to full-stack **TypeScript** w monorepo (npm workspaces):
 
-## Układ katalogów
+- **`workspace/packages/core`** — izomorficzny silnik reguł i AI (działa tak samo w Node i w przeglądarce),
+- **`workspace/packages/server`** — Fastify: autorytatywne API reguł (REST) + serwowanie frontendu,
+- **`workspace/packages/web`** — Vite + TypeScript: render na Canvasie, dźwięk, interfejs.
 
-```text
-.
-├── README.md                  # ten plik — punkt wejścia
-├── sdd.prompt.md              # generator środowiska SDD (źródło scaffoldu, stackowo-neutralny)
-├── AGENTS.md                  # utrzymanie środowiska (dla CZŁOWIEKA, na hoście)
-├── .gitignore
-├── .dockerignore              # wspólny dla obu buildów (kontekst = korzeń repo)
-├── railway.json               # konfiguracja Railway (dockerfilePath -> docker/prod/Dockerfile)
-├── deploy-railway.sh          # deploy/aktualizacja gry na Railway (railway up)
-├── docker/                    # WSZYSTKIE pliki dockerowe — podfoldery per use case
-│   ├── dev/                   # ŚRODOWISKO SDD (praca agenta); bind-mount -> /docker
-│   │   ├── Dockerfile         # Node.js LTS + Claude Code + git (non-root); build-time deps
-│   │   ├── docker-compose.yml # długożyjący kontener, bind-mounty, anon-wolumen node_modules
-│   │   └── .env.example       # opcjonalne zmienne (skopiuj do docker/dev/.env)
-│   └── prod/                  # OBRAZ PRODUKCYJNY gry (deploy, np. Railway)
-│       └── Dockerfile         # multi-stage: build (npm ci+build) -> runtime (Fastify: web/dist + REST)
-├── workspace/                 # bind-mount -> /workspace (working_dir agenta); PRZYKŁADOWY PROJEKT (warcaby)
-│   ├── README.md              # opis gry, stack, skróty komend
-│   ├── AGENTS.md              # reguły środowiska + PĘTLA SDD (dla AGENTA w kontenerze)
-│   ├── 00_project_charter.md  # zasady SDD, DoD/DoR, słownik pojęć
-│   ├── 01_specification.md    # specyfikacja gry (REQ-001…019, NFR-001…007 — Zaimplementowane)
-│   ├── 02_architecture.md     # architektura i stack (TypeScript monorepo)
-│   ├── 03_kanban_board.md     # TO DO / IN PROGRESS / DONE (backlog zrealizowany)
-│   ├── CHANGELOG.md           # kuratorowana historia zmian systemu
-│   ├── WORKLOG.md             # dziennik aktywnego taska (pamięć robocza; pusty po DONE)
-│   ├── packages/              # monorepo: core (silnik+AI), server (Fastify), web (Vite/Canvas)
-│   ├── tasks/                 # taski; lokalizacja pliku = status na kanbanie
-│   │   ├── _TEMPLATE.md        #   szablon taska
-│   │   ├── TO_DO/             #   (puste — backlog zrealizowany)
-│   │   ├── IN_PROGRESS/       #   limit WIP: maks. 1 task naraz (puste)
-│   │   └── DONE/              #   000001…000015 — pełna ścieżka powstania gry
-│   └── decisions/             # Architecture Decision Records (ADR 0001–0007 + szablon)
-└── .claude-home/              # TRWAŁA sesja Claude Code; bind-mount -> /home/node/.claude
-    └── .gitkeep               # (zawartość gitignore'owana — zawiera credentiale)
-```
+Więcej szczegółów gry znajdziesz w [`workspace/README.md`](workspace/README.md).
 
-## Punkty montowania (host → kontener)
+## Jak powstała gra (proces SDD)
 
-| Host           | Kontener             | Rola                                            |
-|----------------|----------------------|-------------------------------------------------|
-| `workspace/`   | `/workspace`         | Pliki projektowe SDD; `working_dir` agenta.     |
-| `docker/dev/`  | `/docker`            | Pliki dockerowe (dev) — jedyny sposób zmiany środowiska. |
-| `.claude-home/`| `/home/node/.claude` | Trwała sesja/credentiale Claude Code (przeżywa rebuild). |
+Tu zaczyna się część, dla której naprawdę warto otworzyć to repo. Gra nie powstała „za
+jednym zamachem" — agent prowadził ją w **powtarzalnej pętli**, a każdy jej obrót zostawił
+trwały ślad, który możesz teraz przeczytać:
 
-## Szybki start (środowisko + Claude Code)
+- **Specyfikacja** [`workspace/01_specification.md`](workspace/01_specification.md) — co
+  system ma robić, z numerowanymi wymaganiami (`REQ-001`, `REQ-002`, …), do których
+  odwołują się zadania i testy.
+- **Tablica kanban** [`workspace/03_kanban_board.md`](workspace/03_kanban_board.md) —
+  przepływ pracy z limitem „jedno zadanie naraz".
+- **Zadania** [`workspace/tasks/DONE/`](workspace/tasks/DONE/) — po jednym pliku na zmianę;
+  ich położenie w katalogu (`TO_DO` / `IN_PROGRESS` / `DONE`) odzwierciedla status. Tu
+  przeczytasz całą drogę od inicjalizacji projektu po finisz jakościowy.
+- **Decyzje (ADR)** [`workspace/decisions/`](workspace/decisions/) — dlaczego wybrano taki
+  stack, jak rozłożono reguły i AI, czemu zależności idą przez Dockera itd.
 
-1. (Opcjonalnie) `cp docker/dev/.env.example docker/dev/.env` i uzupełnij zmienne.
-2. `cd docker/dev && docker compose up -d --build` — zbuduj i uruchom kontener (status "Up").
-3. W VS Code: **Dev Containers → Attach to running container →** `sdd-workspace`.
-4. W podpiętym oknie kontenera zainstaluj/uruchom **wtyczkę Claude Code dla VS Code**
-   (działa wewnątrz kontenera i wywołuje wbudowany `claude`). Zaloguj się raz —
-   logowanie utrwala się w `.claude-home/` i przeżywa rebuild (to samo dotyczy
-   logowania z CLI `claude` w terminalu). Po rebuildzie wtyczka może się
-   doinstalować ponownie, ale **zalogowanie zostaje**.
-5. Otwórz folder `/workspace` i pracuj zgodnie z
-   [workspace/AGENTS.md](workspace/AGENTS.md) (reguły + pętla SDD).
+Jeśli zastanawiasz się, czy AI potrafi prowadzić projekt w sposób uporządkowany i
+audytowalny — to repo jest właśnie taką próbką, którą możesz samodzielnie zweryfikować.
 
-## Uruchomienie przykładowej gry lokalnie
+## Podział ról: Ty (człowiek) i agent
 
-### A) Najprościej — z Dockera (obraz produkcyjny)
+Środowisko jest celowo zaprojektowane tak, by role były jasno rozdzielone — to klucz do
+„pełnej odtwarzalności", o którą cały czas chodzi:
 
-Samodzielny, czysto-uruchomieniowy obraz gry — **bez** dev-kontenera, VS Code i Claude
-Code. Wystarczy Docker. Buduj **z korzenia repo** (taki jest `build.context`):
+- **Ty** jesteś właścicielem cyklu życia kontenera (`build` / `up` / `rebuild`) i podejmujesz
+  decyzje, których agent sam nie przesądza.
+- **Agent** pracuje *wewnątrz* kontenera jako „gość" i **niczego sam nie instaluje**. Gdy
+  potrzebuje nowej biblioteki czy narzędzia, edytuje pliki Dockera oraz manifesty zależności
+  i **prosi Cię o przebudowę** — zależności wchodzą wyłącznie przez build obrazu (`npm ci`),
+  nigdy przez doraźny `npm install` w działającym kontenerze. Pilnują tego również środki
+  techniczne (konto bez uprawnień roota, zablokowany `npm install`). Dlaczego tak? Żeby całe
+  środowisko dało się odtworzyć od zera z samej definicji obrazu — szczegóły w
+  [ADR 0003](workspace/decisions/0003_zaleznosci_przez_docker.md).
+- Node.js jest w obrazie **dla Claude Code i jako toolchain projektu**, a nie po to, by coś
+  doinstalowywać w locie.
+
+Z Claude Code korzystasz przede wszystkim przez jego **wtyczkę do VS Code**, uruchomioną
+wewnątrz podpiętego kontenera (terminalowe `claude` też działa). Podłączasz się przez
+**Dev Containers → „Attach to running container"** (świadomie *nie* „Reopen in Container" —
+w repo nie ma `devcontainer.json`). Logujesz się raz, a logowanie przeżywa przebudowy
+dzięki trwałemu katalogowi `.claude-home/`.
+
+## Uruchom u siebie
+
+### Najprościej — zagraj lokalnie przez Dockera
+
+Jeśli chcesz tylko odpalić grę u siebie, nie potrzebujesz ani VS Code, ani Claude Code —
+wystarczy Docker. Buduj **z korzenia repo** (taki jest kontekst budowania):
 
 ```bash
-# 1. Zbuduj obraz gry (multi-stage: npm ci + build -> chudy runtime)
+# 1. Zbuduj obraz gry (multi-stage: instalacja zależności + build -> lekki obraz runtime)
 docker build -f docker/prod/Dockerfile -t warcaby .
 
-# 2. Uruchom (serwer Fastify serwuje frontend web/dist + REST reguł)
+# 2. Uruchom (serwer Fastify oddaje frontend i REST reguł)
 docker run --rm -p 3000:3000 warcaby
 
-# 3. Otwórz w przeglądarce
-#    http://localhost:3000        (gra)
-#    http://localhost:3000/healthz (healthcheck -> {"status":"ok", ...})
+# 3. Wejdź w przeglądarce na:
+#    http://localhost:3000          -> gra
+#    http://localhost:3000/healthz  -> healthcheck, np. {"status":"ok", ...}
 ```
 
-Port w kontenerze to **3000** (`ENV PORT`); aby wystawić na innym porcie hosta, zmień
-mapowanie, np. `-p 8080:3000`. To dokładnie ten obraz, który leci na Railway
-(`railway.json` → `docker/prod/Dockerfile`).
+W kontenerze gra słucha na porcie **3000**; żeby wystawić ją na innym porcie hosta, zmień
+mapowanie, np. `-p 8080:3000`. To dokładnie ten sam obraz, który trafia na Railway.
 
-### B) W środowisku SDD (dev-kontener) — z hot-reloadem
+### Pełne środowisko SDD (gdy chcesz pracować z agentem)
 
-Wewnątrz podpiętego dev-kontenera, w `/workspace` (zależności są **z obrazu** — nie
+Jeśli chcesz nie tylko uruchomić grę, ale i pracować w tym warsztacie z Claude Code:
+
+1. (Opcjonalnie) skopiuj zmienne: `cp docker/dev/.env.example docker/dev/.env`.
+2. Zbuduj i uruchom kontener: `cd docker/dev && docker compose up -d --build` (status „Up").
+3. W VS Code: **Dev Containers → Attach to running container →** `sdd-workspace`.
+4. Wewnątrz kontenera uruchom wtyczkę Claude Code i zaloguj się raz — logowanie utrwala się
+   w `.claude-home/` i przeżywa przebudowy.
+5. Otwórz folder `/workspace` i pracuj zgodnie z [workspace/AGENTS.md](workspace/AGENTS.md)
+   (reguły + pętla SDD).
+
+W tym trybie masz hot-reload — w `/workspace` (zależności są już z obrazu, więc **nie**
 uruchamiaj `npm install`):
 
 ```bash
 npm test            # pełny zestaw testów (Vitest), 136 zielonych
 npm run dev:server  # backend Fastify na :3000 (REST reguł + /healthz)
 npm run dev:web     # frontend Vite na :5173 (proxy /api, /healthz -> :3000)
-npm start           # zbudowany backend serwujący też web/dist
+npm start           # zbudowany backend serwujący też frontend
 ```
 
-Porty `3000` (server) i `5173` (Vite) są przebite na host w
-[`docker/dev/docker-compose.yml`](docker/dev/docker-compose.yml).
+Porty `3000` i `5173` są przebite na host w [`docker/dev/docker-compose.yml`](docker/dev/docker-compose.yml).
+To, co podpinasz między hostem a kontenerem, wygląda tak:
 
-### C) Deploy na Railway
+| Na hoscie | W kontenerze | Po co |
+|-----------|--------------|-------|
+| `workspace/`    | `/workspace`         | pliki projektu; katalog roboczy agenta |
+| `docker/dev/`   | `/docker`            | pliki Dockera (jedyna droga zmiany środowiska) |
+| `.claude-home/` | `/home/node/.claude` | trwała sesja/logowanie Claude Code (przeżywa przebudowę) |
 
-Wersję produkcyjną wdrożysz (lub zaktualizujesz) jedną komendą — patrz
-[„Deploy produkcyjny"](AGENTS.md#deploy-produkcyjny-railway) w `AGENTS.md`:
+### Wdróż na Railway
+
+Wersję produkcyjną wdrożysz (lub zaktualizujesz) jednym poleceniem z korzenia repo —
+szczegóły w sekcji [„Deploy produkcyjny"](AGENTS.md#deploy-produkcyjny-railway) w `AGENTS.md`:
 
 ```bash
-./deploy-railway.sh   # wymaga: railway login + railway link (projekt "warcaby")
+./deploy-railway.sh   # wymaga: railway login + railway link (projekt „warcaby")
 ```
 
-## Użycie do własnego projektu
+## Co gdzie leży
 
-Środowisko jest **niezależne od stacku** — możesz potraktować warcaby jako wzorzec
-i zacząć własny system. W skrócie: wyczyść zawartość projektu w `workspace/`
-(`packages/`, wypełnione `tasks/DONE/`, ADR-y, treść specyfikacji/architektury),
-zostawiając strukturę i pliki metodyki (`AGENTS.md`, charter, szablony, puste kanban/
-WORKLOG). Pierwszy task (`000001_inicjalizacja_projektu`) prowadzi agenta przez wybór
-technologii i domeny. Pełny, „od zera" scaffold odtworzysz, wykonując
-[`sdd.prompt.md`](sdd.prompt.md).
+Gdybyś chciał się rozejrzeć, oto mapa repo:
 
-## Dokumentacja
+```text
+.
+├── README.md                  # ten plik — punkt wejścia
+├── sdd.prompt.md              # generator środowiska SDD (źródło scaffoldu, niezależny od stacku)
+├── AGENTS.md                  # utrzymanie środowiska — dla Ciebie (człowieka), na hoście
+├── railway.json               # konfiguracja Railway (wskazuje docker/prod/Dockerfile)
+├── deploy-railway.sh          # deploy/aktualizacja gry na Railway
+├── docker/                    # wszystkie pliki Dockera — podfoldery per zastosowanie
+│   ├── dev/                   #   środowisko SDD (praca z agentem)
+│   │   ├── Dockerfile         #     Node.js + Claude Code + git (bez roota); zależności w buildzie
+│   │   ├── docker-compose.yml #     długożyjący kontener, montowania, wolumen node_modules
+│   │   └── .env.example       #     opcjonalne zmienne (skopiuj do docker/dev/.env)
+│   └── prod/                  #   obraz produkcyjny gry (deploy)
+│       └── Dockerfile         #     multi-stage: build -> lekki runtime (Fastify: frontend + REST)
+├── workspace/                 # gotowy PROJEKT (warcaby) — katalog roboczy agenta
+│   ├── README.md              #   opis gry, stack, skróty komend
+│   ├── AGENTS.md              #   reguły i pętla SDD — dla AGENTA w kontenerze
+│   ├── 00_project_charter.md  #   zasady SDD, definicje gotowości/ukończenia, słownik
+│   ├── 01_specification.md    #   specyfikacja gry (REQ-001…019, NFR-001…007)
+│   ├── 02_architecture.md     #   architektura i stack (TypeScript monorepo)
+│   ├── 03_kanban_board.md     #   tablica TO DO / IN PROGRESS / DONE
+│   ├── CHANGELOG.md           #   kuratorowana historia zmian
+│   ├── WORKLOG.md             #   dziennik aktywnego zadania (pusty po ukończeniu)
+│   ├── packages/              #   monorepo: core (silnik+AI), server (Fastify), web (Vite/Canvas)
+│   ├── tasks/                 #   zadania; położenie pliku = status na kanbanie
+│   │   ├── TO_DO/  IN_PROGRESS/  DONE/   #   DONE/ 000001…000015 = pełna droga powstania gry
+│   │   └── _TEMPLATE.md       #   szablon zadania
+│   └── decisions/             #   rejestr decyzji (ADR 0001–0007 + szablon)
+└── .claude-home/              # trwała sesja Claude Code (zawartość poza repo — to credentiale)
+```
 
-- **Utrzymanie środowiska (człowiek, host):** [AGENTS.md](AGENTS.md) — komendy
-  build / up / attach / rebuild, bind-mounty, "jak dodać zależność", deploy, gdzie żyją credentiale.
-- **Reguły i pętla SDD (agent, kontener):** [workspace/AGENTS.md](workspace/AGENTS.md).
-- **Zasady projektu (SDD, DoD/DoR, słownik):** [workspace/00_project_charter.md](workspace/00_project_charter.md).
-- **Przykładowy projekt (gra):** [workspace/README.md](workspace/README.md),
+## Zacznij własny projekt
+
+Skoro metoda jest niezależna od technologii, możesz potraktować warcaby jako wzorzec i
+zacząć coś własnego. W skrócie: usuń zawartość samego projektu w `workspace/` (`packages/`,
+wypełnione `tasks/DONE/`, ADR-y oraz treść specyfikacji i architektury), zostawiając
+strukturę i pliki metody (`AGENTS.md`, charter, szablony, puste kanban i WORKLOG). Pierwsze
+zadanie (`000001_inicjalizacja_projektu`) przeprowadzi agenta przez wybór technologii i
+domeny. Cały scaffold „od zera" odtworzysz, wykonując prompt z [`sdd.prompt.md`](sdd.prompt.md).
+
+## Dalsza lektura
+
+- **Utrzymanie środowiska (dla Ciebie, na hoście):** [AGENTS.md](AGENTS.md) — przebudowa,
+  podłączanie, „jak dodać zależność", deploy, gdzie żyją credentiale.
+- **Reguły i pętla SDD (dla agenta, w kontenerze):** [workspace/AGENTS.md](workspace/AGENTS.md).
+- **Zasady projektu (SDD, definicje gotowości/ukończenia, słownik):** [workspace/00_project_charter.md](workspace/00_project_charter.md).
+- **Sam projekt gry:** [workspace/README.md](workspace/README.md),
   [specyfikacja](workspace/01_specification.md), [architektura](workspace/02_architecture.md).
